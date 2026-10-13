@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,8 +16,13 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float forwardMax = 1.0f;
     [SerializeField] private float backwardMax = -0.4f;
 
+    // Rough Lap system. Stored in the player so that it can be repeated for a CPU later.
+    [SerializeField] private float nextCheckpoint = 0.0f;
+    [SerializeField] private float lastCheckpoint = 3.0f;
     // Move holds the applied movement from inputs, which will ramp up and down as keys are held or not held.
     private float move = 0f;
+    // Reference Variables for collisions/triggers.
+    private LapCheckpoint checkpoint;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -74,6 +80,31 @@ public class PlayerController : MonoBehaviour
             Space.Self
         );
         // Print move to log.
-        UnityEngine.Debug.Log(move);
+        //UnityEngine.Debug.Log(move);
     }
+    // Lap System.
+    
+    // Getter for use in the VehicleHitbox Script.
+    public float GetNextCheckpoint() { 
+        return nextCheckpoint;
+    }
+
+    // Increments checkpoints in VehicleHitbox Script.
+    public void IncrementNextCheckpoint() {
+        if (nextCheckpoint == lastCheckpoint)
+        {
+            ResetNextCheckpoint();
+        }
+        else
+        {
+            nextCheckpoint++;
+            Debug.Log("Lap Progress: " + nextCheckpoint + "/" + (lastCheckpoint+1.0f));
+        }
+    }
+    // Starts a new lap if the last checkpoint has been reached.
+    public void ResetNextCheckpoint() { 
+        nextCheckpoint = 0;
+        Debug.Log("New Lap");
+    }
+    
 }

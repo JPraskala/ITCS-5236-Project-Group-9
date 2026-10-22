@@ -3,7 +3,7 @@ using UnityEngine;
 public class VehicleHitbox : MonoBehaviour
 {
     // This script will manage events that happen based on collisions or trigger enters with the vehicle.
-    // TODO: Reorganize the player vehicle object to put this into the parent object. I didn't do this now because I wanted to primarily focus on the lap system. I will fix this next.
+    
     [SerializeField] private PlayerController playerController;
     // Reference Variables for collisions/triggers.
     private LapCheckpoint checkpoint;

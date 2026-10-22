@@ -1,6 +1,7 @@
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class PlayerController : MonoBehaviour
 {
@@ -21,69 +22,103 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float lastCheckpoint = 3.0f;
     // Move holds the applied movement from inputs, which will ramp up and down as keys are held or not held.
     private float move = 0f;
+    private float targetMove = 0f;
+    private float rotate = 0f;
+    // Get parent's rigidbody.
+    [SerializeField] private Rigidbody rb;
+    // Anglular Damping fixes an issue that stems from rotation and collisions.
+    [SerializeField] private float angularDamping = 5f;
+    // Transform
     // Reference Variables for collisions/triggers.
     private LapCheckpoint checkpoint;
+    private int lapCounter = 0;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        // The Rigidbody is on the vehicle parent.
+        if (transform.parent != null)
+        {
+            rb = transform.parent.GetComponent<Rigidbody>();
+        }
+
+        if (rb == null)
+        {
+            Debug.LogError(
+                "PlayerController needs a Rigidbody on its parent!"
+            );
+            enabled = false;
+        }
     }
 
-    // Update is called once per frame
-    void Update()
+    // Update handles Inputs using the new Input System.
+    private void Update()
     {
-        // Get Parent object.
-        Transform parent = transform.parent;
+        // Read input each rendered frame.
+        targetMove = 0f;
+        rotate = 0f;
 
-        if (parent == null)
+        if (Keyboard.current == null)
             return;
 
-        // Movement Input.
-        float targetMove = 0f;
-
         if (Keyboard.current.upArrowKey.isPressed)
-        {
             targetMove = forwardMax;
-        }
         else if (Keyboard.current.downArrowKey.isPressed)
-        {
             targetMove = backwardMax;
-        }
-
-        // Smoothly accelerate or decelerate towards the target speed.
-        float speedChange = (targetMove == 0f) ? deceleration : acceleration;
-
-        move = Mathf.MoveTowards(
-            move,
-            targetMove,
-            speedChange * Time.deltaTime
-        );
-
-        // Rotation Input.
-        float rotate = 0f;
 
         if (Keyboard.current.leftArrowKey.isPressed)
             rotate = -1f;
 
         if (Keyboard.current.rightArrowKey.isPressed)
             rotate = 1f;
+    }
+    // Fixed Update responds to the Input from Update.
+    private void FixedUpdate()
+    {
+        if (rb == null)
+            return;
 
-        // Apply Movement.
-        parent.Translate(
-            Vector3.forward * move * moveSpeed * Time.deltaTime,
-            Space.Self
+        // Angular Velocity prevents unwanted rotation that happens after colliding with an obstacle.
+        Vector3 angularVelocity = rb.angularVelocity;
+
+        angularVelocity.y = Mathf.MoveTowards(
+            angularVelocity.y,
+            0f,
+            angularDamping * Time.fixedDeltaTime
         );
 
-        // Apply Rotation.
-        parent.Rotate(
-            Vector3.up * rotate * rotateSpeed * Time.deltaTime,
-            Space.Self
+        rb.angularVelocity = angularVelocity;
+        // Smoothly accelerate and decelerate.
+        float speedChange =
+            (targetMove == 0f) ? deceleration : acceleration;
+
+        move = Mathf.MoveTowards(
+            move,
+            targetMove,
+            speedChange * Time.fixedDeltaTime
         );
-        // Print move to log.
-        //UnityEngine.Debug.Log(move);
+
+        // Preserve vertical velocity, such as gravity.
+        Vector3 velocity = rb.linearVelocity;
+        Vector3 forwardVelocity =
+            rb.transform.forward * move * moveSpeed;
+
+        rb.linearVelocity = new Vector3(
+            forwardVelocity.x,
+            velocity.y,
+            forwardVelocity.z
+        );
+
+        // Rotate the Rigidbody through the physics system.
+        Quaternion turn = Quaternion.Euler(
+            0f,
+            rotate * rotateSpeed * Time.fixedDeltaTime,
+            0f
+        );
+
+        rb.MoveRotation(rb.rotation * turn);
     }
     // Lap System.
-    
+
     // Getter for use in the VehicleHitbox Script.
     public float GetNextCheckpoint() { 
         return nextCheckpoint;
@@ -105,6 +140,18 @@ public class PlayerController : MonoBehaviour
     public void ResetNextCheckpoint() { 
         nextCheckpoint = 0;
         Debug.Log("New Lap");
+        lapCounter++;
+        Debug.Log("Lap Counter: " + lapCounter);
     }
-    
+    // Return values for UI Display in the GameManager.
+    public int GetLapCounter() { 
+        return lapCounter;
+    }
+    public float GetSpeed()
+    {
+        if (rb == null)
+            return 0f;
+
+        return rb.linearVelocity.magnitude;
+    }
 }

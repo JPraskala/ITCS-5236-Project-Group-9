@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &939189261882051123
+--- !u!1 &2589493130143236710
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,101 +8,51 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7357408056483549757}
-  - component: {fileID: 2472794193793577372}
+  - component: {fileID: 4175717675011251318}
+  - component: {fileID: 2539542486059282908}
+  - component: {fileID: 4451932056307885437}
+  - component: {fileID: 9019515582335173194}
+  - component: {fileID: 360992972266651874}
+  - component: {fileID: 3843880946055185321}
   m_Layer: 0
-  m_Name: PlayerController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7357408056483549757
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 939189261882051123}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.00001001358}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 3656768201868107586}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2472794193793577372
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 939189261882051123}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ca6db30b81388054a8beca3a27fae07b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  moveSpeed: 20
-  rotateSpeed: 100
-  acceleration: 2
-  deceleration: 1
-  forwardMax: 1
-  backwardMax: -0.4
-  nextCheckpoint: 1
-  lastCheckpoint: 3
---- !u!1 &1371055084034805955
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8831383918315507774}
-  - component: {fileID: 3086077340327828012}
-  - component: {fileID: 150504234667378769}
-  - component: {fileID: 7024432512097891358}
-  - component: {fileID: 4660176306983976571}
-  - component: {fileID: 8125658623243227003}
-  m_Layer: 0
-  m_Name: VehicleHitbox
+  m_Name: PlayerVehicle
   m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8831383918315507774
+--- !u!4 &4175717675011251318
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1371055084034805955}
+  m_GameObject: {fileID: 2589493130143236710}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+  m_LocalPosition: {x: 20, y: 0.5, z: 0.19}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 3656768201868107586}
+  m_Children:
+  - {fileID: 5853978589895544134}
+  - {fileID: 2527063897868142900}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &3086077340327828012
+--- !u!33 &2539542486059282908
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1371055084034805955}
+  m_GameObject: {fileID: 2589493130143236710}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &150504234667378769
+--- !u!23 &4451932056307885437
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1371055084034805955}
+  m_GameObject: {fileID: 2589493130143236710}
   m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -145,13 +95,13 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!135 &7024432512097891358
+--- !u!135 &9019515582335173194
 SphereCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1371055084034805955}
+  m_GameObject: {fileID: 2589493130143236710}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -166,26 +116,26 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &4660176306983976571
+--- !u!114 &360992972266651874
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1371055084034805955}
+  m_GameObject: {fileID: 2589493130143236710}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 94932ee66e50df944bc9ff83c9c0c7bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VehicleHitbox
-  playerController: {fileID: 2472794193793577372}
---- !u!54 &8125658623243227003
+  playerController: {fileID: 0}
+--- !u!54 &3843880946055185321
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1371055084034805955}
+  m_GameObject: {fileID: 2589493130143236710}
   serializedVersion: 5
   m_Mass: 1
   m_LinearDamping: 0
@@ -204,9 +154,9 @@ Rigidbody:
   m_UseGravity: 0
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
---- !u!1 &1744345578000732310
+  m_Constraints: 80
+  m_CollisionDetection: 2
+--- !u!1 &6098250754865441903
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -214,33 +164,52 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3656768201868107586}
+  - component: {fileID: 2527063897868142900}
+  - component: {fileID: 4317918528729409344}
   m_Layer: 0
-  m_Name: PlayerVehicle
-  m_TagString: Player
+  m_Name: PlayerController
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3656768201868107586
+--- !u!4 &2527063897868142900
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1744345578000732310}
+  m_GameObject: {fileID: 6098250754865441903}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.63373, y: 0.44361, z: 0.63372}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 8831383918315507774}
-  - {fileID: 1159355345979011539}
-  - {fileID: 7357408056483549757}
-  m_Father: {fileID: 0}
+  m_Children: []
+  m_Father: {fileID: 4175717675011251318}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3457617726140522670
+--- !u!114 &4317918528729409344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6098250754865441903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca6db30b81388054a8beca3a27fae07b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  moveSpeed: 20
+  rotateSpeed: 100
+  acceleration: 2
+  deceleration: 1
+  forwardMax: 1
+  backwardMax: -0.4
+  nextCheckpoint: 0
+  lastCheckpoint: 3
+  rb: {fileID: 3843880946055185321}
+--- !u!1 &6744422029257839003
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -248,8 +217,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1159355345979011539}
-  - component: {fileID: 2153849333574072268}
+  - component: {fileID: 5853978589895544134}
+  - component: {fileID: 1223576271757637871}
   m_Layer: 0
   m_Name: VehicleSprite
   m_TagString: Untagged
@@ -257,29 +226,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1159355345979011539
+--- !u!4 &5853978589895544134
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3457617726140522670}
+  m_GameObject: {fileID: 6744422029257839003}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3656768201868107586}
+  m_Father: {fileID: 4175717675011251318}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &2153849333574072268
+--- !u!212 &1223576271757637871
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3457617726140522670}
+  m_GameObject: {fileID: 6744422029257839003}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0

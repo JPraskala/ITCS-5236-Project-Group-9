@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-public class GameManager : MonoBehaviour
+public class UIManager : MonoBehaviour
 {
     public TextMeshProUGUI speedText;
     public TextMeshProUGUI lapText;

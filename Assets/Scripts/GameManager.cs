@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 
 public enum Scenes {
     Title,
-    Test_Scene,
+    TestScene,
     Pause
 }
 
@@ -27,18 +27,18 @@ public class GameManager : MonoBehaviour
     }
 
     // For the button to work, these functions need to be separate and public. They are called when the corresponding button is pressed in the UI.
-    public void LoadTestScene()
+    public static void LoadTestScene()
     {
-        SceneManager.LoadScene((int)Scenes.Test_Scene);
+        SceneManager.LoadScene((int)Scenes.TestScene);
     }
 
-    public void LoadTitleScene()
+    public static void LoadTitleScene()
     {
         SceneManager.LoadScene((int)Scenes.Title);
     }
 
 
-    public void LoadPause()
+    public static void LoadPause()
     {
         SceneManager.LoadScene((int)Scenes.Pause);
     }

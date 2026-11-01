@@ -22,6 +22,12 @@ public class UIManager : MonoBehaviour
         UpdateSpeedText();
         UpdateLapText();
         UpdateTimeText();
+
+        // For now, the game will return to the title screen after 4 laps. This is a temporary solution until a proper end-of-game screen is implemented.
+        if (currentLap == 4)
+        {
+            GameManager.LoadTitleScene();
+        }
     }
     // Display the player's speed.
     private void UpdateSpeedText()

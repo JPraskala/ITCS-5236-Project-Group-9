@@ -1,68 +1,45 @@
-using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public enum Scenes {
+    Title,
+    TestScene,
+    Pause
+}
 
 public class GameManager : MonoBehaviour
 {
-    public TextMeshProUGUI speedText;
-    public TextMeshProUGUI lapText;
-    public TextMeshProUGUI timeText;
+    // Singleton instance. Only one instance of GameManager should exist at any time.
+    public static GameManager instance { get; private set; }
 
-    [SerializeField] private PlayerController playerController;
-    // Reference Variables.
-    private int currentLap;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    // Awake is called when the script instance is being loaded. If an instance already exists, destroy the new one to ensure only one instance persists.
+    private void Awake()
     {
-        
+        if (instance == null)
+        {
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
-    // Update is called once per frame
-    void Update()
+    // For the button to work, these functions need to be separate and public. They are called when the corresponding button is pressed in the UI.
+    public static void LoadTestScene()
     {
-        UpdateSpeedText();
-        UpdateLapText();
-        UpdateTimeText();
+        SceneManager.LoadScene((int)Scenes.TestScene);
     }
-    // Display the player's speed.
-    private void UpdateSpeedText()
+
+    public static void LoadTitleScene()
     {
-        if (playerController == null || speedText == null)
-            return;
-
-        float speed = playerController.GetSpeed();
-
-        speedText.text = "Speed: " + speed.ToString("F1");
+        SceneManager.LoadScene((int)Scenes.Title);
     }
-    // Display the player's current lap.
-    private void UpdateLapText()
+
+
+    public static void LoadPause()
     {
-        if (playerController == null || lapText == null)
-            return;
-
-        // Display lap number. It is one higher than the laps completed.
-        currentLap = playerController.GetLapCounter() + 1;
-        lapText.text = "Lap: " + currentLap;
-        //Debug.Log("Current Lap: " + currentLap);
-    }
-    // Display the time.
-    private void UpdateTimeText()
-    {
-        if (timeText == null)
-            return;
-
-        float elapsedTime = Time.timeSinceLevelLoad;
-
-        int minutes = Mathf.FloorToInt(elapsedTime / 60f);
-        int seconds = Mathf.FloorToInt(elapsedTime % 60f);
-        int milliseconds = Mathf.FloorToInt(
-            (elapsedTime % 1f) * 100f
-        );
-
-        timeText.text = string.Format(
-            "{0:00}:{1:00}.{2:00}",
-            minutes,
-            seconds,
-            milliseconds
-        );
+        SceneManager.LoadScene((int)Scenes.Pause);
     }
 }

@@ -29,6 +29,7 @@ public class GameManager : MonoBehaviour
     // For the button to work, these functions need to be separate and public. They are called when the corresponding button is pressed in the UI.
     public static void LoadTestScene()
     {
+        Time.timeScale = 1f; // In case if the game was paused, reset the time scale to normal before loading the test scene.
         SceneManager.LoadScene((int)Scenes.TestScene);
     }
 
@@ -40,6 +41,13 @@ public class GameManager : MonoBehaviour
 
     public static void LoadPause()
     {
-        SceneManager.LoadScene((int)Scenes.Pause);
+        Time.timeScale = 0f; // Pause the game by setting time scale to 0
+        SceneManager.LoadScene((int)Scenes.Pause, LoadSceneMode.Additive);
+    }
+
+    public static void ResumeGame()
+    {
+        Time.timeScale = 1f; // Resume the game by setting time scale back to 1
+        SceneManager.UnloadSceneAsync((int)Scenes.Pause);
     }
 }

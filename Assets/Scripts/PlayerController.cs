@@ -70,6 +70,10 @@ public class PlayerController : MonoBehaviour
 
         if (Keyboard.current.rightArrowKey.isPressed)
             rotate = 1f;
+
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+            GameManager.LoadPause();
+
     }
     // Fixed Update responds to the Input from Update.
     private void FixedUpdate()

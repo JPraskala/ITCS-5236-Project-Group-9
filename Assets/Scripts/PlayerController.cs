@@ -17,9 +17,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float forwardMax = 1.0f;
     [SerializeField] private float backwardMax = -0.4f;
 
-    // Rough Lap system. Stored in the player so that it can be repeated for a CPU later.
+    // Lap Progress. The TrackManager Script will store the total number of checkpoints for a track.
     [SerializeField] private float nextCheckpoint = 0.0f;
-    [SerializeField] private float lastCheckpoint = 3.0f;
+    
     // Move holds the applied movement from inputs, which will ramp up and down as keys are held or not held.
     private float move = 0f;
     private float targetMove = 0f;
@@ -32,6 +32,8 @@ public class PlayerController : MonoBehaviour
     // Reference Variables for collisions/triggers.
     private LapCheckpoint checkpoint;
     private int lapCounter = 0;
+    // TrackManager Reference.
+    private TrackManager trackManager;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -48,37 +50,72 @@ public class PlayerController : MonoBehaviour
             );
             enabled = false;
         }
+        //
+        trackManager = GameObject.Find("TrackManager").GetComponent<TrackManager>();
     }
 
     // Update handles Inputs using the new Input System.
+    // These inputs are separated into other functions so the CPU can make use of calling them in Update without access to things such as pausing.
     private void Update()
     {
+        // Player Input.
+        PlayerInput();
+        // Player 1 specific inputs.
+        Player1Input();
+        
+    }
+    // Input to be used by any player or CPU.
+    private void PlayerInput() {
         // Read input each rendered frame.
         targetMove = 0f;
         rotate = 0f;
 
         if (Keyboard.current == null)
             return;
-
+        /*
         if (Keyboard.current.upArrowKey.isPressed)
             targetMove = forwardMax;
         else if (Keyboard.current.downArrowKey.isPressed)
             targetMove = backwardMax;
+        */
+        // Auto-Acceleration
+        if (Keyboard.current.downArrowKey.isPressed)
+            PlayerActionBrake();
+        else
+            PlayerActionAccelerate();
 
         if (Keyboard.current.leftArrowKey.isPressed)
-            rotate = -1f;
+            PlayerActionTurnLeft();
 
         if (Keyboard.current.rightArrowKey.isPressed)
-            rotate = 1f;
-
-        // Pause functionality.
-        // Don't pause if already paused.
-        if (Time.timeScale != 0)
-        {
-            // Pause with ESC.
-            if (Keyboard.current.escapeKey.wasPressedThisFrame)
+            PlayerActionTurnRight();
+    }
+    // Functions for specific player actions. This is so that both the player and CPU can act on these.
+    private void PlayerActionBrake() {
+        targetMove = 0;
+    }
+    private void PlayerActionAccelerate() {
+        targetMove = forwardMax;
+    }
+    private void PlayerActionTurnLeft() {
+        rotate = -1f;
+    }
+    private void PlayerActionTurnRight() {
+        rotate = 1f;
+    }
+    // Input reserved for Player 1 (The human player).
+    private void Player1Input() {
+        // Pause with ESC.
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+            // Flip between being paused or unpaused.
+            if (Time.timeScale != 0)
+            {
                 GameManager.LoadPause();
-        }
+            }
+            else
+            {
+                GameManager.ResumeGame();
+            }
     }
     // Fixed Update responds to the Input from Update.
     private void FixedUpdate()
@@ -135,14 +172,17 @@ public class PlayerController : MonoBehaviour
 
     // Increments checkpoints in VehicleHitbox Script.
     public void IncrementNextCheckpoint() {
-        if (nextCheckpoint == lastCheckpoint)
+        if (trackManager != null)
         {
-            ResetNextCheckpoint();
-        }
-        else
-        {
-            nextCheckpoint++;
-            Debug.Log("Lap Progress: " + nextCheckpoint + "/" + (lastCheckpoint+1.0f));
+            if (nextCheckpoint == trackManager.lastCheckpoint)
+            {
+                ResetNextCheckpoint();
+            }
+            else
+            {
+                nextCheckpoint++;
+                Debug.Log("Lap Progress: " + nextCheckpoint + "/" + (trackManager.lastCheckpoint + 1.0f));
+            }
         }
     }
     // Starts a new lap if the last checkpoint has been reached.

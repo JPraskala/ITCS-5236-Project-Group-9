@@ -71,9 +71,14 @@ public class PlayerController : MonoBehaviour
         if (Keyboard.current.rightArrowKey.isPressed)
             rotate = 1f;
 
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
-            GameManager.LoadPause();
-
+        // Pause functionality.
+        // Don't pause if already paused.
+        if (Time.timeScale != 0)
+        {
+            // Pause with ESC.
+            if (Keyboard.current.escapeKey.wasPressedThisFrame)
+                GameManager.LoadPause();
+        }
     }
     // Fixed Update responds to the Input from Update.
     private void FixedUpdate()

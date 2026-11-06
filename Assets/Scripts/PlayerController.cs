@@ -8,32 +8,34 @@ public class PlayerController : MonoBehaviour
     // A controller is a child object to the vehicle, so the results of inputs will be applied to the parent to move the objects connected to the vehicle.
 
     // All Parameters to be customized are here.
-    [SerializeField] private float moveSpeed = 20f;
-    [SerializeField] private float rotateSpeed = 100f;
+    [SerializeField] protected float moveSpeed = 20f;
+    [SerializeField] protected float rotateSpeed = 100f;
 
-    [SerializeField] private float acceleration = 2f;
-    [SerializeField] private float deceleration = 2f;
+    [SerializeField] protected float acceleration = 2f;
+    [SerializeField] protected float deceleration = 2f;
 
-    [SerializeField] private float forwardMax = 1.0f;
-    [SerializeField] private float backwardMax = -0.4f;
+    [SerializeField] protected float forwardMax = 1.0f;
+    [SerializeField] protected float backwardMax = -0.4f;
 
-    // Rough Lap system. Stored in the player so that it can be repeated for a CPU later.
-    [SerializeField] private float nextCheckpoint = 0.0f;
-    [SerializeField] private float lastCheckpoint = 3.0f;
+    // Lap Progress. The TrackManager Script will store the total number of checkpoints for a track.
+    [SerializeField] protected float nextCheckpoint = 0.0f;
+
     // Move holds the applied movement from inputs, which will ramp up and down as keys are held or not held.
-    private float move = 0f;
-    private float targetMove = 0f;
-    private float rotate = 0f;
+    protected float move = 0f;
+    protected float targetMove = 0f;
+    protected float rotate = 0f;
     // Get parent's rigidbody.
-    [SerializeField] private Rigidbody rb;
+    [SerializeField] protected Rigidbody rb;
     // Anglular Damping fixes an issue that stems from rotation and collisions.
-    [SerializeField] private float angularDamping = 5f;
+    [SerializeField] protected float angularDamping = 5f;
     // Transform
     // Reference Variables for collisions/triggers.
-    private LapCheckpoint checkpoint;
-    private int lapCounter = 0;
+    protected LapCheckpoint checkpoint;
+    protected int lapCounter = 0;
+    // TrackManager Reference.
+    protected TrackManager trackManager;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    protected virtual void Start()
     {
         // The Rigidbody is on the vehicle parent.
         if (transform.parent != null)
@@ -48,40 +50,75 @@ public class PlayerController : MonoBehaviour
             );
             enabled = false;
         }
+        //
+        trackManager = GameObject.Find("TrackManager").GetComponent<TrackManager>();
     }
 
     // Update handles Inputs using the new Input System.
-    private void Update()
+    // These inputs are separated into other functions so the CPU can make use of calling them in Update without access to things such as pausing.
+    protected virtual void Update()
     {
+        // Human Player Input.
+        PlayerInput();
+        // Player 1 specific inputs.
+        Player1Input();
+        
+    }
+    // Input to be used by any player or CPU.
+    protected void PlayerInput() {
         // Read input each rendered frame.
         targetMove = 0f;
         rotate = 0f;
 
         if (Keyboard.current == null)
             return;
-
+        /*
         if (Keyboard.current.upArrowKey.isPressed)
             targetMove = forwardMax;
         else if (Keyboard.current.downArrowKey.isPressed)
             targetMove = backwardMax;
+        */
+        // Auto-Acceleration
+        if (Keyboard.current.downArrowKey.isPressed)
+            PlayerActionBrake();
+        else
+            PlayerActionAccelerate();
 
         if (Keyboard.current.leftArrowKey.isPressed)
-            rotate = -1f;
+            PlayerActionTurnLeft();
 
         if (Keyboard.current.rightArrowKey.isPressed)
-            rotate = 1f;
-
-        // Pause functionality.
-        // Don't pause if already paused.
-        if (Time.timeScale != 0)
-        {
-            // Pause with ESC.
-            if (Keyboard.current.escapeKey.wasPressedThisFrame)
+            PlayerActionTurnRight();
+    }
+    // Functions for specific player actions. This is so that both the player and CPU can act on these.
+    protected void PlayerActionBrake() {
+        targetMove = 0;
+    }
+    protected void PlayerActionAccelerate() {
+        targetMove = forwardMax;
+    }
+    protected void PlayerActionTurnLeft() {
+        rotate = -1f;
+    }
+    protected void PlayerActionTurnRight() {
+        rotate = 1f;
+    }
+    // Input reserved for Player 1 (The human player).
+    protected void Player1Input() {
+        // Pause with ESC.
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+            // Flip between being paused or unpaused.
+            if (Time.timeScale != 0)
+            {
                 GameManager.LoadPause();
-        }
+            }
+            else
+            {
+                GameManager.ResumeGame();
+            }
     }
     // Fixed Update responds to the Input from Update.
-    private void FixedUpdate()
+    protected void FixedUpdate()
     {
         if (rb == null)
             return;
@@ -134,15 +171,18 @@ public class PlayerController : MonoBehaviour
     }
 
     // Increments checkpoints in VehicleHitbox Script.
-    public void IncrementNextCheckpoint() {
-        if (nextCheckpoint == lastCheckpoint)
+    public virtual void IncrementNextCheckpoint() {
+        if (trackManager != null)
         {
-            ResetNextCheckpoint();
-        }
-        else
-        {
-            nextCheckpoint++;
-            Debug.Log("Lap Progress: " + nextCheckpoint + "/" + (lastCheckpoint+1.0f));
+            if (nextCheckpoint == trackManager.lastCheckpoint)
+            {
+                ResetNextCheckpoint();
+            }
+            else
+            {
+                nextCheckpoint++;
+                Debug.Log("Lap Progress: " + nextCheckpoint + "/" + (trackManager.lastCheckpoint + 1.0f));
+            }
         }
     }
     // Starts a new lap if the last checkpoint has been reached.

@@ -4,7 +4,8 @@ using UnityEngine.SceneManagement;
 public enum Scenes {
     Title,
     TestScene,
-    Pause
+    Pause,
+    Track1
 }
 
 public class GameManager : MonoBehaviour
@@ -30,7 +31,8 @@ public class GameManager : MonoBehaviour
     public static void LoadTestScene()
     {
         Time.timeScale = 1f; // In case if the game was paused, reset the time scale to normal before loading the test scene.
-        SceneManager.LoadScene((int)Scenes.TestScene);
+        SceneManager.LoadScene((int)Scenes.Track1);
+        // NOTE: I put the track I created here to test it for this purpose, as a bigger track was needed to test reworked player movement and the CPU.
     }
 
     public static void LoadTitleScene()

@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,7 +16,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] protected float deceleration = 2f;
 
     [SerializeField] protected float forwardMax = 1.0f;
-    [SerializeField] protected float backwardMax = -0.4f;
+    // BackwardMax is now used for knockback.
+    [SerializeField] protected float backwardMax = -2.0f;
 
     // Lap Progress. The TrackManager Script will store the total number of checkpoints for a track.
     [SerializeField] protected float nextCheckpoint = 0.0f;
@@ -34,6 +36,8 @@ public class PlayerController : MonoBehaviour
     protected int lapCounter = 0;
     // TrackManager Reference.
     protected TrackManager trackManager;
+    // Check if can accelerate.
+    protected bool canAccelerate = true;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected virtual void Start()
     {
@@ -80,10 +84,13 @@ public class PlayerController : MonoBehaviour
         */
         // Auto-Acceleration
         if (Keyboard.current.downArrowKey.isPressed)
-            PlayerActionBrake();
+        {
+            if (canAccelerate) PlayerActionBrake();
+        }
         else
-            PlayerActionAccelerate();
-
+        {
+            if (canAccelerate) PlayerActionAccelerate();
+        }
         if (Keyboard.current.leftArrowKey.isPressed)
             PlayerActionTurnLeft();
 
@@ -123,16 +130,8 @@ public class PlayerController : MonoBehaviour
         if (rb == null)
             return;
 
-        // Angular Velocity prevents unwanted rotation that happens after colliding with an obstacle.
-        Vector3 angularVelocity = rb.angularVelocity;
-
-        angularVelocity.y = Mathf.MoveTowards(
-            angularVelocity.y,
-            0f,
-            angularDamping * Time.fixedDeltaTime
-        );
-
-        rb.angularVelocity = angularVelocity;
+        // Set Angular Velocity to zero. This prevents forced rotation on collisions.
+        rb.angularVelocity = Vector3.zero;
         // Smoothly accelerate and decelerate.
         float speedChange =
             (targetMove == 0f) ? deceleration : acceleration;
@@ -145,14 +144,21 @@ public class PlayerController : MonoBehaviour
 
         // Preserve vertical velocity, such as gravity.
         Vector3 velocity = rb.linearVelocity;
-        Vector3 forwardVelocity =
-            rb.transform.forward * move * moveSpeed;
-
-        rb.linearVelocity = new Vector3(
-            forwardVelocity.x,
-            velocity.y,
-            forwardVelocity.z
-        );
+        Vector3 forwardVelocity;
+        if (canAccelerate)
+        {
+            forwardVelocity =
+                rb.transform.forward * move * moveSpeed;
+        }
+        else {
+            forwardVelocity =
+                -rb.transform.forward * move * moveSpeed;
+        }
+            rb.linearVelocity = new Vector3(
+                forwardVelocity.x,
+                velocity.y,
+                forwardVelocity.z
+            );
 
         // Rotate the Rigidbody through the physics system.
         Quaternion turn = Quaternion.Euler(
@@ -163,6 +169,7 @@ public class PlayerController : MonoBehaviour
 
         rb.MoveRotation(rb.rotation * turn);
     }
+ 
     // Lap System.
 
     // Getter for use in the VehicleHitbox Script.
@@ -202,5 +209,16 @@ public class PlayerController : MonoBehaviour
             return 0f;
 
         return rb.linearVelocity.magnitude;
+    }
+    // TargetMove Getter & Setter.
+    public void SetTargetMove(float newTargetMove) { 
+        targetMove = newTargetMove;
+    }
+    public float GetTargetMove() { return targetMove; }
+    public IEnumerator PlayerKnockback(float knockbackCooldown)
+    {
+        canAccelerate = false;
+        yield return new WaitForSeconds(knockbackCooldown);
+        canAccelerate = true;
     }
 }

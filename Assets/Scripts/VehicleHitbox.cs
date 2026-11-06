@@ -37,4 +37,15 @@ public class VehicleHitbox : MonoBehaviour
 
         
     }
+    // Collision.
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Obstacle"))
+        {
+            Debug.Log("Collision with Obstacle");
+            StartCoroutine(playerController.PlayerKnockback(0.4f));
+            playerController.SetTargetMove(-playerController.GetTargetMove());
+            
+        }
+    }
 }

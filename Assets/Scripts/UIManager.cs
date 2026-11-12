@@ -7,13 +7,24 @@ public class UIManager : MonoBehaviour
     public TextMeshProUGUI lapText;
     public TextMeshProUGUI timeText;
 
+    private static Canvas gameCanvas;
+
     [SerializeField] private PlayerController playerController;
     // Reference Variables.
     private int currentLap;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        gameCanvas = GameObject.Find("GameCanvas").GetComponent<Canvas>();
+    }
+
+    // If game is paused, the canvas will be disabled. If the game is resumed, the canvas will be enabled.
+    public static void SetCanvasActive(bool isActive)
+    {
+        if (gameCanvas != null)
+        {
+            gameCanvas.gameObject.SetActive(isActive);
+        }
     }
 
     // Update is called once per frame

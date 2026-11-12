@@ -45,11 +45,13 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 0f; // Pause the game by setting time scale to 0
         SceneManager.LoadScene((int)Scenes.Pause, LoadSceneMode.Additive);
+        UIManager.SetCanvasActive(false); // Disable the game canvas when the pause menu is active
     }
 
     public static void ResumeGame()
     {
         Time.timeScale = 1f; // Resume the game by setting time scale back to 1
         SceneManager.UnloadSceneAsync((int)Scenes.Pause);
+        UIManager.SetCanvasActive(true); // Enable the game canvas when the pause menu is closed
     }
 }

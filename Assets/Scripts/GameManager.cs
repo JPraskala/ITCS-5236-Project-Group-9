@@ -27,6 +27,15 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public void Start()
+    {
+        // Here, the title scene will be loaded if the game starts in a different scene. This ensures that the game always starts from the title screen.
+        if (SceneManager.GetActiveScene().buildIndex != (int)Scenes.Title)
+        {
+            SceneManager.LoadScene((int)Scenes.Title);
+        }
+    }
+
     // For the button to work, these functions need to be separate and public. They are called when the corresponding button is pressed in the UI.
     public static void LoadTestScene()
     {

@@ -7,6 +7,8 @@ public class UIManager : MonoBehaviour
     public TextMeshProUGUI lapText;
     public TextMeshProUGUI timeText;
 
+    [SerializeField] private TextMeshProUGUI rankingText;
+
     private static Canvas gameCanvas;
 
     [SerializeField] private PlayerController playerController;
@@ -33,6 +35,7 @@ public class UIManager : MonoBehaviour
         UpdateSpeedText();
         UpdateLapText();
         UpdateTimeText();
+        UpdateRankingText();
 
         // For now, the game will return to the title screen after 4 laps. This is a temporary solution until a proper end-of-game screen is implemented.
         if (currentLap == 4)
@@ -81,5 +84,9 @@ public class UIManager : MonoBehaviour
             seconds,
             milliseconds
         );
+    }
+
+    private void UpdateRankingText() {
+        
     }
 }

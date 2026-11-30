@@ -39,7 +39,7 @@ public class PlayerController : MonoBehaviour
     protected LapCheckpoint[] checkpoints;
     // Check if can accelerate.
     protected bool canAccelerate = true;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    // Start is called once before the first execution of Update after the MonoBehaviour is created. The virtual keyword allows the method to be overridden in a subclass.
     protected virtual void Start()
     {
         // The Rigidbody is on the vehicle parent.

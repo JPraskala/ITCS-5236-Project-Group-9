@@ -20,9 +20,9 @@ public class CPUController : PlayerController
     private float turnAngle = 0;
     
     private LapCheckpoint nextLapCheckpoint;
-    // Start.
+    // Start. Because the start method in PlayerController uses the virtual keyword, we can override the method here using the override keyword.
     protected override void Start() { 
-        base.Start();
+        base.Start(); // Will call all the content of the start method in PlayerController
 
         nextCheckpointPosition = GetNextCheckpointPosition();
         

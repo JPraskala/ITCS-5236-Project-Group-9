@@ -34,7 +34,7 @@ public class CPUController : PlayerController
     [SerializeField] private float checkpointSteeringStrength = 1.0f;
 
     private float finalTurnAngle = 0f;
-    // Start.
+    // Start. Because the start method in PlayerController uses the virtual keyword, we can override the method here using the override keyword.
     protected override void Start() { 
         base.Start(); // Will call all the content of the start method in PlayerController
 
@@ -74,7 +74,7 @@ public class CPUController : PlayerController
         // Set variables for angle and distance to checkpoint.
         turnAngle = GetCheckpointTurnAngle();
         finalTurnAngle = GetFinalTurnAngle();
-        distance = GetCheckpointDistance();
+        distance = GetDistanceToNextCheckpoint();
         // Determine whether the vehicle needs to brake.
         shouldBrake = distance <= brakingDistance &&
                       Mathf.Abs(turnAngle) >= brakingAngle;

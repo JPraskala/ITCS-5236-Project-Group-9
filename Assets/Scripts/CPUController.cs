@@ -57,7 +57,7 @@ public class CPUController : PlayerController
     private void CPUBrain() { 
         // Set variables for angle and distance to checkpoint.
         turnAngle = GetCheckpointTurnAngle();
-        distance = GetCheckpointDistance();
+        distance = GetDistanceToNextCheckpoint();
         // Determine whether the vehicle needs to brake.
         shouldBrake = distance <= brakingDistance &&
                       Mathf.Abs(turnAngle) >= brakingAngle;
@@ -80,9 +80,12 @@ public class CPUController : PlayerController
 
         return angle;
     }
-    // Get Distance to Checkpoint. Used if the 
-    private float GetCheckpointDistance()
+    // Get Distance to Checkpoint. Used if the number of laps and the number of checkpoints are equal. By using override, we can modify the method even though it is in playerController.
+    public override float GetDistanceToNextCheckpoint()
     {
+        if (transform.parent == null)
+            return float.MaxValue;
+
         return Vector3.Distance(
             transform.parent.position,
             nextCheckpointPosition

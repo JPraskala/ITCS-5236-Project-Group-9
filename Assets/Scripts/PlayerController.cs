@@ -36,9 +36,10 @@ public class PlayerController : MonoBehaviour
     protected int lapCounter = 0;
     // TrackManager Reference.
     protected TrackManager trackManager;
+    protected LapCheckpoint[] checkpoints;
     // Check if can accelerate.
     protected bool canAccelerate = true;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    // Start is called once before the first execution of Update after the MonoBehaviour is created. The virtual keyword allows the method to be overridden in a subclass.
     protected virtual void Start()
     {
         // The Rigidbody is on the vehicle parent.
@@ -56,6 +57,7 @@ public class PlayerController : MonoBehaviour
         }
         //
         trackManager = GameObject.Find("TrackManager").GetComponent<TrackManager>();
+        checkpoints = FindObjectsByType<LapCheckpoint>(FindObjectsSortMode.None);
     }
 
     // Update handles Inputs using the new Input System.
@@ -175,6 +177,26 @@ public class PlayerController : MonoBehaviour
     // Getter for use in the VehicleHitbox Script.
     public float GetNextCheckpoint() { 
         return nextCheckpoint;
+    }
+
+    // Used to get the distance to the next checkpoint; this will only be used if the number laps and checkpoints are equal. The virtual keyword allows the method to be overriden in a subclass.
+    public virtual float GetDistanceToNextCheckpoint()
+    {
+        if (transform.parent == null)
+            return float.MaxValue;
+
+        foreach (LapCheckpoint currentCheckpoint in checkpoints)
+        {
+            if (currentCheckpoint.getCheckpointID() == nextCheckpoint)
+            {
+                return Vector3.Distance(
+                    transform.parent.position,
+                    currentCheckpoint.transform.position
+                );
+            }
+        }
+
+        return float.MaxValue;
     }
 
     // Increments checkpoints in VehicleHitbox Script.

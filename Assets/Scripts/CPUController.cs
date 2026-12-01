@@ -18,8 +18,22 @@ public class CPUController : PlayerController
     // Flags for inputs.
     private bool shouldBrake = false;
     private float turnAngle = 0;
+
     
     private LapCheckpoint nextLapCheckpoint;
+    // Obstacle Avoidance Parameters.
+    [SerializeField] private float obstacleDetectionDistance = 10f;
+    [SerializeField] private float obstacleDetectionRadius = 2f;
+    [SerializeField] private float obstacleAvoidanceAngle = 30f;
+
+    private bool obstacleDetected = false;
+    private float avoidanceDirection = 0f;
+    // Turning conflict.
+    private float avoidanceStrength;
+    [SerializeField] private float obstacleSteeringStrength = 1.5f;
+    [SerializeField] private float checkpointSteeringStrength = 1.0f;
+
+    private float finalTurnAngle = 0f;
     // Start. Because the start method in PlayerController uses the virtual keyword, we can override the method here using the override keyword.
     protected override void Start() { 
         base.Start(); // Will call all the content of the start method in PlayerController
@@ -47,16 +61,19 @@ public class CPUController : PlayerController
         }
         else
             PlayerActionAccelerate();
-        // Turn based on the results of GetCheckpointTurnAngle.
-        if (turnAngle < -5.0f)
+        // Follow the combined steering angle.
+        if (finalTurnAngle < -turnTolerance)
             PlayerActionTurnLeft();
-        else if (turnAngle > 5.0f)
+        else if (finalTurnAngle > turnTolerance)
             PlayerActionTurnRight();
     }
     // The brain of the CPU. Decisions are made here.
-    private void CPUBrain() { 
+    private void CPUBrain() {
+        // Check for obstacles.
+        DetectObstacles();
         // Set variables for angle and distance to checkpoint.
         turnAngle = GetCheckpointTurnAngle();
+        finalTurnAngle = GetFinalTurnAngle();
         distance = GetDistanceToNextCheckpoint();
         // Determine whether the vehicle needs to brake.
         shouldBrake = distance <= brakingDistance &&
@@ -114,5 +131,66 @@ public class CPUController : PlayerController
 
         return Vector3.zero;
     }
+    // Obstacle detection.
+    private void DetectObstacles()
+    {
+        Vector3 origin = transform.parent.position;
+        Vector3 direction = transform.parent.forward;
 
+        RaycastHit hit;
+
+        obstacleDetected = Physics.SphereCast(
+            origin,
+            obstacleDetectionRadius,
+            direction,
+            out hit,
+            obstacleDetectionDistance
+        );
+
+        if (obstacleDetected && hit.collider.CompareTag("Obstacle"))
+        {
+            // Determine which direction to turn.
+            Vector3 obstacleDirection =
+                hit.collider.transform.position - origin;
+
+            obstacleDirection.y = 0f;
+
+            float obstacleAngle = Vector3.SignedAngle(
+                direction,
+                obstacleDirection,
+                Vector3.up
+            );
+
+            // Turn away from the obstacle.
+            avoidanceDirection = obstacleAngle > 0 ? -1f : 1f;
+            avoidanceStrength = Mathf.Clamp01(1f - (hit.distance / obstacleDetectionDistance));
+        }
+        else
+        {
+            obstacleDetected = false;
+            avoidanceDirection = 0f;
+        }
+    }
+    private float GetFinalTurnAngle()
+    {
+        // Normal checkpoint navigation.
+        float checkpointAngle = GetCheckpointTurnAngle();
+
+        // No obstacle: follow the checkpoint.
+        if (!obstacleDetected)
+            return checkpointAngle;
+
+        // Calculate the influence of obstacle avoidance.
+        float avoidanceAngle =
+    avoidanceDirection *
+    obstacleAvoidanceAngle *
+    avoidanceStrength;
+
+        // Combine both steering directions.
+        float combinedAngle =
+            (checkpointAngle * checkpointSteeringStrength) +
+            (avoidanceAngle * obstacleSteeringStrength);
+
+        return combinedAngle;
+    }
 }

@@ -28,7 +28,8 @@ public class UIManager : MonoBehaviour
 
     private Dictionary<GameObject, float> checkpointDistances; // Will be used to get all checkpoint distances if there is a tie with the number of checkpoints.
 
-    
+    private List<GameObject> rankedRacers;
+    private bool resultScreenLoading;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -51,6 +52,8 @@ public class UIManager : MonoBehaviour
                 cpuControllers[i] = CPUs[i].GetComponentInChildren<PlayerController>();
             }
         }
+
+        rankedRacers = new List<GameObject>();
     }
 
     // If game is paused, the canvas will be disabled. If the game is resumed, the canvas will be enabled.
@@ -70,10 +73,11 @@ public class UIManager : MonoBehaviour
         UpdateTimeText();
         UpdateRankingText();
 
-        // For now, the game will return to the title screen after 4 laps. This is a temporary solution until a proper end-of-game screen is implemented.
-        if (currentLap == 4)
+        // The game will load the results screen at 4 laps.
+        if (currentLap == 4 && !resultScreenLoading)
         {
-            GameManager.LoadTitleScene();
+            resultScreenLoading = true;
+            GameManager.LoadResultScreen(rankedRacers[0] == player);
         }
     }
     // Display the player's speed.
@@ -138,7 +142,7 @@ public class UIManager : MonoBehaviour
             }
         }
 
-        List<GameObject> rankedRacers = new List<GameObject>(laps.Keys);
+        rankedRacers = new List<GameObject>(laps.Keys);
         // Here, the racers will be ranked. This will be used to fill out the text on the screen. C#'s built-in Sort method allows us to do this.
         rankedRacers.Sort((first, second) =>
         {

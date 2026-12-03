@@ -39,6 +39,16 @@ public class PlayerController : MonoBehaviour
     protected LapCheckpoint[] checkpoints;
     // Check if can accelerate.
     protected bool canAccelerate = true;
+    // Road detection.
+    [SerializeField] protected float offRoadMax = 0.7f;
+    [SerializeField] protected GameObject underfootCheck;
+
+    protected bool isOnRoad = false;
+    protected UnderfootCheck underfoot;
+    // Stats to make off-road speed change gradual.
+    [SerializeField] protected float roadSpeedTransition = 2f;
+
+    protected float currentSpeedMultiplier = 1f;
     // Start is called once before the first execution of Update after the MonoBehaviour is created. The virtual keyword allows the method to be overridden in a subclass.
     protected virtual void Start()
     {
@@ -55,6 +65,8 @@ public class PlayerController : MonoBehaviour
             );
             enabled = false;
         }
+        // Underfoot checks if the player is on the road.
+        underfoot = underfootCheck.GetComponent<UnderfootCheck>();
         //
         trackManager = GameObject.Find("TrackManager").GetComponent<TrackManager>();
         checkpoints = FindObjectsByType<LapCheckpoint>(FindObjectsSortMode.None);
@@ -131,7 +143,8 @@ public class PlayerController : MonoBehaviour
     {
         if (rb == null)
             return;
-
+        // Check for road.
+        isOnRoad = underfoot.CheckRoad();
         // Set Angular Velocity to zero. This prevents forced rotation on collisions.
         rb.angularVelocity = Vector3.zero;
         // Smoothly accelerate and decelerate.
@@ -147,16 +160,27 @@ public class PlayerController : MonoBehaviour
         // Preserve vertical velocity, such as gravity.
         Vector3 velocity = rb.linearVelocity;
         Vector3 forwardVelocity;
+        // Determine maximum speed based on whether the player is off-road.
+        // This float makes the shift between gradual.
+        float targetSpeedMultiplier = isOnRoad ? forwardMax : offRoadMax;
+        currentSpeedMultiplier = Mathf.MoveTowards(
+            currentSpeedMultiplier,
+            targetSpeedMultiplier,
+            roadSpeedTransition * Time.fixedDeltaTime
+        );
+        float currentMaxSpeed = currentSpeedMultiplier;
+
         if (canAccelerate)
         {
             forwardVelocity =
-                rb.transform.forward * move * moveSpeed;
+                rb.transform.forward * move * moveSpeed * currentMaxSpeed;
         }
-        else {
+        else
+        {
             forwardVelocity =
-                -rb.transform.forward * move * moveSpeed;
+                -rb.transform.forward * move * moveSpeed * currentMaxSpeed;
         }
-            rb.linearVelocity = new Vector3(
+        rb.linearVelocity = new Vector3(
                 forwardVelocity.x,
                 velocity.y,
                 forwardVelocity.z
@@ -243,4 +267,5 @@ public class PlayerController : MonoBehaviour
         yield return new WaitForSeconds(knockbackCooldown);
         canAccelerate = true;
     }
+    
 }

@@ -15,7 +15,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Pause.unity
     guid: 26463727cb1e2454d970754353a6c4fb
   - enabled: 1
-    path: Assets/Scenes/Track1.unity
+    path: Assets/Scenes/Track2.unity
     guid: c5c97d1adea023b4b8fdfb6d4474cb89
   - enabled: 1
     path: Assets/Scenes/Result.unity

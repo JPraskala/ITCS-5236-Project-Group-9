@@ -98,7 +98,10 @@ public class UIManager : MonoBehaviour
 
         // Display lap number. It is one higher than the laps completed.
         currentLap = playerController.GetLapCounter() + 1;
-        lapText.text = "Lap: " + currentLap;
+        if (currentLap >= 4)
+            lapText.text = "Finish!";
+        else
+            lapText.text = "Lap: " + currentLap;
         //Debug.Log("Current Lap: " + currentLap);
     }
     // Display the time.

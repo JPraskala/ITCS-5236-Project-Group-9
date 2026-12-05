@@ -1368,22 +1368,12 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Instructions: Race to the finish!
-
-
-    The Player races forward automatically.
-
-    Brake
-    when needed using the down key.
-
-    Steer using the arrow keys.
-
-    Be sure
-    to pass every blue checkpoint on the way to the goal. Passing through all of
-    these ensures that a lap counts as a lap.
-
-    Driving off road reduces your
-    speed, but cutting through corners is worth the temporary speed loss.'
+  m_text: "Instructions: Race to the finish!\n\nThe Player races forward automatically.
+    \nNo need to hold the up key!\nBrake when needed using the down key.\nSteer using
+    the left & right arrow keys.\nBe sure to pass every blue checkpoint on the way
+    to the goal. Passing through all of these ensures that a lap counts as a lap.\nDriving
+    off road reduces your speed, but cutting through corners is worth the temporary
+    speed loss."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2975,7 +2965,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'ITCS 5236 Group 9 Game
+  m_text: 'ITCS 5236 Group 9
+
+    Flat Racer
 
     Justin Torres
 
